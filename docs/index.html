@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f3ea">
+  <title>Our Christmas Puzzle · 2026</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main class="page">
+    <header class="header">
+      <div class="heading">
+        <p class="eyebrow">DECEMBER 2026</p>
+        <h1>Our Christmas Puzzle</h1>
+        <p class="subtitle">A little piece of Christmas, every day.</p>
+      </div>
+      <div class="countdown" aria-label="Countdown to Christmas">
+        <span class="countdown-label">Until Christmas</span>
+        <div id="countdown" class="countdown-time">—</div>
+      </div>
+    </header>
+
+    <section class="puzzle" aria-label="Advent puzzle progress">
+      <div class="progress-summary">
+        <div>
+          <p class="progress-title"><strong id="completed-count">0</strong> of 24 sections</p>
+          <p class="piece-count"><span id="piece-count">0</span> / 1,008 pieces assembled</p>
+        </div>
+        <div class="progress-indicator">
+          <span id="percentage" class="percentage">0%</span>
+          <progress id="progress" value="0" max="24" aria-label="Puzzle completion"></progress>
+        </div>
+      </div>
+
+      <div id="board" class="board" aria-label="24 Christmas puzzle sections"></div>
+
+      <div class="board-footer">
+        <p id="board-status" class="board-status" role="status">Loading progress…</p>
+        <div class="footer-actions">
+          <span id="demo-label" class="demo-label" hidden>Local demo</span>
+          <button id="admin-button" class="admin-button" type="button">Unlock editing</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">Made for our Christmas tradition <span aria-hidden="true">❄</span></footer>
+  </main>
+
+  <dialog id="admin-dialog" class="admin-dialog">
+    <form id="admin-form">
+      <h2>Unlock editing</h2>
+      <p>Enter the shared password to update our puzzle.</p>
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <p id="demo-hint" class="demo-hint" hidden>Demo password is <strong>advent</strong>.</p>
+      <p id="login-error" class="login-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button id="cancel-login" class="secondary-button" type="button">Cancel</button>
+        <button id="login-button" class="primary-button" type="submit">Unlock</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
