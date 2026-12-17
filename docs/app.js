@@ -5,7 +5,8 @@ const PIECES_PER_DAY = 42;
 const DEMO_PASSWORD = "advent";
 const DEMO_PROGRESS_KEY = "christmas-puzzle-2026-progress";
 const DEMO_ADMIN_KEY = "christmas-puzzle-2026-admin";
-const demoMode = !config.supabaseUrl && !config.supabasePublishableKey && !config.adminEmail;
+const demoMode =
+  !config.supabaseUrl && !config.supabasePublishableKey && !config.adminEmail;
 
 const board = document.querySelector("#board");
 const adminButton = document.querySelector("#admin-button");
@@ -31,7 +32,7 @@ for (let row = 0; row < 4; row += 1) {
     card.type = "button";
     card.className = "card";
     card.style.setProperty("--image-x", `${column * 20}%`);
-    card.style.setProperty("--image-y", `${row * 100 / 3}%`);
+    card.style.setProperty("--image-y", `${(row * 100) / 3}%`);
     card.innerHTML = `
       <span class="card-inner" aria-hidden="true">
         <span class="card-face card-cover">
@@ -53,42 +54,60 @@ function render() {
     card.classList.toggle("is-completed", done);
     card.classList.toggle("is-pending", pending.has(day));
     card.disabled = !ready || !isAdmin || pending.has(day);
-    card.setAttribute("aria-label", `Section ${day}, ${done ? "completed" : "unfinished"}`);
+    card.setAttribute(
+      "aria-label",
+      `Section ${day}, ${done ? "completed" : "unfinished"}`,
+    );
     card.setAttribute("aria-pressed", String(done));
   }
 
   document.querySelector("#completed-count").textContent = completed.size;
-  document.querySelector("#piece-count").textContent = (completed.size * PIECES_PER_DAY).toLocaleString("en-US");
-  document.querySelector("#percentage").textContent = `${Math.round(completed.size / DAY_COUNT * 100)}%`;
+  document.querySelector("#piece-count").textContent = (
+    completed.size * PIECES_PER_DAY
+  ).toLocaleString("en-US");
+  document.querySelector("#percentage").textContent =
+    `${Math.round((completed.size / DAY_COUNT) * 100)}%`;
   document.querySelector("#progress").value = completed.size;
 
   adminButton.textContent = isAdmin ? "Lock editing" : "Unlock editing";
   adminButton.disabled = !ready;
   status.classList.toggle("is-error", Boolean(statusError));
-  status.textContent = statusError || (ready
-    ? (isAdmin ? "Tap a section to update progress." : "Follow along as we put the puzzle together.")
-    : "Loading progress…");
+  status.textContent =
+    statusError ||
+    (ready
+      ? isAdmin
+        ? "Tap a section to update progress."
+        : "Follow along as we put the puzzle together."
+      : "Loading progress…");
 }
 
 function updateCountdown() {
   const christmas = new Date("2026-12-25T00:00:00-08:00");
-  const seconds = Math.max(0, Math.ceil((christmas.getTime() - Date.now()) / 1000));
+  const seconds = Math.max(
+    0,
+    Math.ceil((christmas.getTime() - Date.now()) / 1000),
+  );
   const days = Math.floor(seconds / (24 * 60 * 60));
   const hours = Math.floor(seconds / (60 * 60)) % 24;
   const minutes = Math.floor(seconds / 60) % 60;
   const remainingSeconds = seconds % 60;
-  const clock = [hours, minutes, remainingSeconds].map(value => String(value).padStart(2, "0")).join(":");
-  document.querySelector("#countdown").textContent = seconds === 0
-    ? "Merry Christmas!"
-    : `${days}d ${clock}`;
+  const clock = [hours, minutes, remainingSeconds]
+    .map((value) => String(value).padStart(2, "0"))
+    .join(":");
+  document.querySelector("#countdown").textContent =
+    seconds === 0 ? "Merry Christmas!" : `${days}d ${clock}`;
 }
 
 function loadDemoProgress() {
   try {
     const saved = JSON.parse(localStorage.getItem(DEMO_PROGRESS_KEY) || "[]");
-    completed = new Set(Array.isArray(saved)
-      ? saved.filter(day => Number.isInteger(day) && day >= 1 && day <= DAY_COUNT)
-      : []);
+    completed = new Set(
+      Array.isArray(saved)
+        ? saved.filter(
+            (day) => Number.isInteger(day) && day >= 1 && day <= DAY_COUNT,
+          )
+        : [],
+    );
     statusError = "";
   } catch {
     statusError = "Local progress could not be loaded.";
@@ -108,13 +127,17 @@ function setDemoAdmin(value) {
 
 async function loadSharedProgress() {
   const sequence = ++refreshSequence;
-  const { data, error } = await supabase.from("advent_progress").select("day, completed");
+  const { data, error } = await supabase
+    .from("advent_progress")
+    .select("day, completed");
   if (sequence !== refreshSequence) return;
 
   if (error || data.length !== DAY_COUNT) {
     statusError = "Progress is unavailable. Please refresh to try again.";
   } else {
-    completed = new Set(data.filter(section => section.completed).map(section => section.day));
+    completed = new Set(
+      data.filter((section) => section.completed).map((section) => section.day),
+    );
     statusError = "";
     ready = true;
   }
@@ -122,8 +145,10 @@ async function loadSharedProgress() {
 }
 
 function applySession(session) {
-  isAdmin = Boolean(session?.user?.email &&
-    session.user.email.toLowerCase() === config.adminEmail.toLowerCase());
+  isAdmin = Boolean(
+    session?.user?.email &&
+    session.user.email.toLowerCase() === config.adminEmail.toLowerCase(),
+  );
   render();
 }
 
@@ -150,7 +175,8 @@ async function toggleDay(day) {
   pending.add(day);
   render();
   try {
-    const { data, error } = await supabase.from("advent_progress")
+    const { data, error } = await supabase
+      .from("advent_progress")
       .update({ completed: nextState })
       .eq("day", day)
       .select("completed")
@@ -185,37 +211,43 @@ adminButton.addEventListener("click", async () => {
   render();
 });
 
-document.querySelector("#cancel-login").addEventListener("click", () => dialog.close());
+document
+  .querySelector("#cancel-login")
+  .addEventListener("click", () => dialog.close());
 
-document.querySelector("#admin-form").addEventListener("submit", async event => {
-  event.preventDefault();
-  loginButton.disabled = true;
-  loginError.hidden = true;
+document
+  .querySelector("#admin-form")
+  .addEventListener("submit", async (event) => {
+    event.preventDefault();
+    loginButton.disabled = true;
+    loginError.hidden = true;
 
-  try {
-    if (demoMode) {
-      if (passwordInput.value !== DEMO_PASSWORD) throw new Error("Invalid password");
-      setDemoAdmin(true);
-    } else {
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email: config.adminEmail,
-        password: passwordInput.value,
-      });
-      if (error) throw error;
-      applySession(data.session);
+    try {
+      if (demoMode) {
+        if (passwordInput.value !== DEMO_PASSWORD)
+          throw new Error("Invalid password");
+        setDemoAdmin(true);
+      } else {
+        const { data, error } = await supabase.auth.signInWithPassword({
+          email: config.adminEmail,
+          password: passwordInput.value,
+        });
+        if (error) throw error;
+        applySession(data.session);
+      }
+      statusError = "";
+      dialog.close();
+      render();
+    } catch {
+      loginError.textContent =
+        "Could not unlock editing. Check your password and try again.";
+      loginError.hidden = false;
+      passwordInput.focus();
+    } finally {
+      loginButton.disabled = false;
+      passwordInput.value = "";
     }
-    statusError = "";
-    dialog.close();
-    render();
-  } catch {
-    loginError.textContent = "Could not unlock editing. Check your password and try again.";
-    loginError.hidden = false;
-    passwordInput.focus();
-  } finally {
-    loginButton.disabled = false;
-    passwordInput.value = "";
-  }
-});
+  });
 
 async function initialize() {
   render();
@@ -231,36 +263,48 @@ async function initialize() {
       isAdmin = false;
     }
     loadDemoProgress();
-    window.addEventListener("storage", event => {
-      if (event.key === DEMO_PROGRESS_KEY || event.key === null) loadDemoProgress();
+    window.addEventListener("storage", (event) => {
+      if (event.key === DEMO_PROGRESS_KEY || event.key === null)
+        loadDemoProgress();
     });
     return;
   }
 
-  if (!config.supabaseUrl || !config.supabasePublishableKey || !config.adminEmail) {
+  if (
+    !config.supabaseUrl ||
+    !config.supabasePublishableKey ||
+    !config.adminEmail
+  ) {
     statusError = "Complete the Supabase configuration to connect this page.";
     render();
     return;
   }
 
   try {
-    const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+    const { createClient } =
+      await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
     supabase = createClient(config.supabaseUrl, config.supabasePublishableKey);
     supabase.auth.onAuthStateChange((_event, session) => applySession(session));
     const { data } = await supabase.auth.getSession();
     applySession(data.session);
     await loadSharedProgress();
 
-    supabase.channel("advent-progress")
-      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "advent_progress" }, loadSharedProgress)
-      .subscribe(subscriptionStatus => {
+    supabase
+      .channel("advent-progress")
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "advent_progress" },
+        loadSharedProgress,
+      )
+      .subscribe((subscriptionStatus) => {
         if (subscriptionStatus === "SUBSCRIBED") loadSharedProgress();
       });
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) loadSharedProgress();
     });
   } catch {
-    statusError = "Could not connect to shared progress. Please refresh to try again.";
+    statusError =
+      "Could not connect to shared progress. Please refresh to try again.";
     render();
   }
 }
